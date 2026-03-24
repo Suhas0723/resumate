@@ -219,7 +219,7 @@ async function submit(e) {
             <div className="socialStack">
               <SocialButton provider="google" onClick={() => oauthStub("Google")} />
               <div className="socialGrid">
-                <SocialButton provider="github" onClick={() => oauthStub("GitHub")} />
+              <SocialButton provider="github" onClick={() => window.location.href = "http://localhost:5000/api/auth/github"} />
                 <SocialButton provider="linkedin" onClick={() => oauthStub("LinkedIn")} />
               </div>
 
