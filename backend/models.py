@@ -1,8 +1,7 @@
 from datetime import datetime
 from extensions import db
+import json
 
-# NOTE: leave actual fields/relationships for later.
-# These are placeholder models so migrations + structure work.
 
 class User(db.Model):
     __tablename__ = "users"
@@ -14,12 +13,94 @@ class User(db.Model):
     password_hash = db.Column(db.String(500), nullable=False)
     github_id = db.Column(db.String(50), unique=True, nullable=True)
     github_username = db.Column(db.String(100), nullable=True)
-    github_token = db.Column(db.String(255), nullable=True)      
+    github_token = db.Column(db.String(255), nullable=True)
     phone = db.Column(db.String(64), unique=True, nullable=True)
     street = db.Column(db.String(255))
     city = db.Column(db.String(255))
     state = db.Column(db.String(255))
     postal_code = db.Column(db.Integer())
+
+    github_projects = db.relationship(
+        "GitHubProject", back_populates="user", cascade="all, delete-orphan"
+    )
+
+
+class GitHubProject(db.Model):
+    __tablename__ = "github_projects"
+
+    id            = db.Column(db.Integer, primary_key=True)
+    user_id       = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    synced_at     = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    # Identity
+    repo_name     = db.Column(db.String(255), nullable=False)
+    repo_url      = db.Column(db.String(500), nullable=False)
+    homepage      = db.Column(db.String(500), nullable=True)
+    description   = db.Column(db.Text, nullable=True)
+
+    # Stats
+    stars         = db.Column(db.Integer, default=0)
+    forks         = db.Column(db.Integer, default=0)
+    open_issues   = db.Column(db.Integer, default=0)
+    open_prs      = db.Column(db.Integer, default=0)
+    contributors  = db.Column(db.Integer, default=0)
+    last_updated  = db.Column(db.String(64), nullable=True)
+    license       = db.Column(db.String(128), nullable=True)
+
+    # JSON-serialized lists/dicts
+    languages     = db.Column(db.Text, default="[]")   # JSON list
+    frameworks    = db.Column(db.Text, default="[]")   # JSON list
+    apis          = db.Column(db.Text, default="[]")   # JSON list
+    topics        = db.Column(db.Text, default="[]")   # JSON list
+    traits        = db.Column(db.Text, default="[]")   # JSON list
+    commit_stats  = db.Column(db.Text, default="{}")   # JSON dict
+    releases      = db.Column(db.Text, default="{}")   # JSON dict
+
+    # Domain detection
+    domain        = db.Column(db.String(255), nullable=True)
+
+    # The generated bullets — stored as JSON list of strings
+    bullets       = db.Column(db.Text, default="[]")   # JSON list
+
+    user = db.relationship("User", back_populates="github_projects")
+
+    # ── Helpers ──────────────────────────────────────────────────────────────
+
+    def set_json(self, field: str, value):
+        setattr(self, field, json.dumps(value))
+
+    def get_json(self, field: str):
+        raw = getattr(self, field) or "[]"
+        try:
+            return json.loads(raw)
+        except Exception:
+            return []
+
+    def to_dict(self) -> dict:
+        return {
+            "name":         self.repo_name,
+            "description":  self.description or "",
+            "url":          self.repo_url,
+            "homepage":     self.homepage or "",
+            "stars":        self.stars,
+            "forks":        self.forks,
+            "open_issues":  self.open_issues,
+            "open_prs":     self.open_prs,
+            "contributors": self.contributors,
+            "last_updated": self.last_updated or "",
+            "license":      self.license,
+            "domain":       self.domain or "",
+            "synced_at":    self.synced_at.isoformat() if self.synced_at else None,
+            "languages":    self.get_json("languages"),
+            "frameworks":   self.get_json("frameworks"),
+            "apis":         self.get_json("apis"),
+            "topics":       self.get_json("topics"),
+            "traits":       self.get_json("traits"),
+            "commit_stats": json.loads(self.commit_stats or "{}"),
+            "releases":     json.loads(self.releases or "{}"),
+            "bullets":      self.get_json("bullets"),
+        }
+
 
 class Resume(db.Model):
     __tablename__ = "resumes"

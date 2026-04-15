@@ -1,0 +1,312 @@
+/* ── page shell ── */
+.githubPage {
+  padding: 36px 32px 56px;
+  max-width: 1100px;
+  animation: pageIn .45s var(--ease-out) both;
+}
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── header ── */
+.githubHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.githubHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.githubAvatar {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid var(--border-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-2);
+}
+.githubTitle {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -.025em;
+  margin: 0 0 3px;
+}
+.githubSub {
+  font-size: 13px;
+  color: rgba(52,211,153,.9);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.githubSub::before {
+  content: '';
+  display: inline-block;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 6px rgba(52,211,153,.7);
+}
+
+/* ── stats row ── */
+.ghStatsRow {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+.ghStat {
+  flex: 1;
+  min-width: 110px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.04);
+  backdrop-filter: blur(12px);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform var(--mid) var(--ease-out), border-color var(--mid) var(--ease-out);
+  animation: fadeSlideUp .4s calc(var(--i, 0) * 60ms) var(--ease-out) both;
+}
+.ghStat:hover { transform: translateY(-3px); border-color: var(--border-hover); }
+.ghStatVal {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  background: var(--grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  line-height: 1;
+}
+.ghStatLabel { font-size: 12px; color: var(--text-3); }
+
+/* ── controls ── */
+.repoControls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+.searchWrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 200px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  transition: border-color var(--mid) var(--ease-out), background var(--mid) var(--ease-out);
+}
+.searchWrap:focus-within {
+  border-color: var(--border-hover);
+  background: rgba(255,255,255,.07);
+}
+.searchWrap svg { color: var(--text-3); flex-shrink: 0; }
+.repoSearch {
+  background: none;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text);
+  flex: 1;
+}
+.repoSearch::placeholder { color: var(--text-3); }
+
+.filterTabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.filterTab {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.03);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background var(--fast) var(--ease-out),
+    color var(--fast) var(--ease-out),
+    border-color var(--fast) var(--ease-out);
+}
+.filterTab:hover { background: rgba(255,255,255,.07); color: var(--text); }
+.filterTab.active {
+  background: var(--purple-dim);
+  border-color: rgba(139,92,246,.3);
+  color: rgba(167,139,250,.95);
+  font-weight: 600;
+}
+
+/* ── repo grid ── */
+.repoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.repoCard {
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.04);
+  backdrop-filter: blur(14px);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition:
+    transform var(--mid) var(--ease-out),
+    border-color var(--mid) var(--ease-out),
+    box-shadow var(--mid) var(--ease-out),
+    background var(--mid) var(--ease-out);
+  animation: fadeSlideUp .4s calc(var(--i, 0) * 55ms) var(--ease-out) both;
+}
+.repoCard:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-hover);
+  box-shadow: 0 18px 55px rgba(0,0,0,.35);
+  background: rgba(255,255,255,.06);
+}
+
+.repoCardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.repoNameRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.repoName {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--cyan);
+  letter-spacing: -.01em;
+}
+.repoPublicBadge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid rgba(34,211,238,.2);
+  color: rgba(34,211,238,.7);
+  background: var(--cyan-dim);
+}
+.repoLinkBtn {
+  background: none;
+  border: none;
+  padding: 5px;
+  border-radius: 7px;
+  color: var(--text-3);
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: background var(--fast) var(--ease-out), color var(--fast) var(--ease-out);
+}
+.repoLinkBtn:hover { background: rgba(255,255,255,.08); color: var(--text); }
+
+.repoDesc {
+  font-size: 13.5px;
+  color: var(--text-2);
+  line-height: 1.6;
+  margin: 0;
+  flex: 1;
+}
+
+.repoTopics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.repoTopic {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--purple-dim);
+  border: 1px solid rgba(139,92,246,.2);
+  color: rgba(167,139,250,.85);
+}
+
+.repoFooter {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.repoLang { display: flex; align-items: center; gap: 6px; }
+.langDot {
+  width: 11px; height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.langName { font-size: 12px; font-weight: 500; color: var(--text-2); }
+
+.repoMeta { display: flex; align-items: center; gap: 12px; }
+.repoMetaItem {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.repoMetaItem svg { opacity: .7; }
+
+.repoUpdated { margin-left: auto; font-size: 11.5px; color: var(--text-3); }
+
+/* ── empty state ── */
+.emptyState {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.emptyIcon {
+  width: 56px; height: 56px;
+  border-radius: 18px;
+  background: rgba(255,255,255,.05);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-3);
+  margin-bottom: 8px;
+}
+.emptyText { font-size: 16px; font-weight: 700; }
+.emptySub  { font-size: 13px; color: var(--text-3); }
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── responsive ── */
+@media (max-width: 760px) {
+  .githubPage  { padding: 24px 16px 48px; }
+  .repoGrid    { grid-template-columns: 1fr; }
+  .ghStatsRow  { gap: 8px; }
+  .filterTabs  { gap: 4px; }
+}

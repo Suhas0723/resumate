@@ -1,0 +1,374 @@
+/* ── page shell ── */
+.resumesPage {
+  padding: 36px 32px 56px;
+  max-width: 1100px;
+  animation: pageIn .45s var(--ease-out) both;
+}
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── header ── */
+.resumesHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.resumesTitle {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -.025em;
+  margin: 0 0 4px;
+}
+.resumesSub { font-size: 13px; color: var(--text-2); margin: 0; }
+
+/* ── tabs ── */
+.resumeTabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0;
+}
+.resumeTab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 10px 10px 0 0;
+  border: none;
+  background: none;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  position: relative;
+  transition: color var(--fast) var(--ease-out), background var(--fast) var(--ease-out);
+}
+.resumeTab:hover { color: var(--text); background: rgba(255,255,255,.04); }
+.resumeTab.active {
+  color: var(--text);
+  font-weight: 600;
+}
+.resumeTab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0; right: 0;
+  height: 2px;
+  background: var(--grad);
+  border-radius: 2px 2px 0 0;
+}
+.tabCount {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--purple-dim);
+  color: rgba(167,139,250,.9);
+}
+
+/* ── grid ── */
+.resumeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+/* ── resume card ── */
+.resumeCard {
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.04);
+  backdrop-filter: blur(14px);
+  overflow: hidden;
+  transition:
+    transform var(--mid) var(--ease-out),
+    border-color var(--mid) var(--ease-out),
+    box-shadow var(--mid) var(--ease-out);
+  animation: fadeSlideUp .4s calc(var(--i, 0) * 60ms) var(--ease-out) both;
+}
+.resumeCard:hover {
+  transform: translateY(-5px);
+  border-color: var(--border-hover);
+  box-shadow: 0 22px 65px rgba(0,0,0,.4);
+}
+
+/* ── thumbnail ── */
+.resumeThumbWrap {
+  position: relative;
+  aspect-ratio: 8.5 / 11;
+  overflow: hidden;
+  background: rgba(255,255,255,.02);
+  border-bottom: 1px solid var(--border);
+}
+.thumbnail {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.thumbHeader {
+  height: 26px;
+  flex-shrink: 0;
+}
+.thumbBody {
+  flex: 1;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+}
+.thumbName {
+  height: 10px;
+  width: 60%;
+  border-radius: 3px;
+  background: rgba(255,255,255,.22);
+}
+.thumbSubline {
+  height: 7px;
+  width: 45%;
+  border-radius: 3px;
+  background: rgba(255,255,255,.12);
+}
+.thumbDivider {
+  height: 1px;
+  background: rgba(255,255,255,.08);
+  margin: 3px 0;
+}
+.thumbSectionHead {
+  height: 7px;
+  width: 30%;
+  border-radius: 3px;
+  margin-bottom: 4px;
+}
+.thumbLine {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255,255,255,.10);
+  width: 100%;
+}
+.thumbLine.w85 { width: 85%; }
+.thumbLine.w80 { width: 80%; }
+.thumbLine.w75 { width: 75%; }
+.thumbLine.w70 { width: 70%; }
+.thumbLine.w60 { width: 60%; }
+.thumbLine.w55 { width: 55%; }
+
+.thumbBulletRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.thumbBullet {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.thumbTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.thumbTag {
+  height: 10px;
+  border-radius: 999px;
+}
+
+/* ── thumbnail overlay ── */
+.thumbOverlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(7,11,20,.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--mid) var(--ease-out);
+  backdrop-filter: blur(4px);
+}
+.resumeCard:hover .thumbOverlay { opacity: 1; }
+.overlayBtn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border-hover);
+  background: rgba(255,255,255,.1);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease-out);
+}
+.overlayBtn:hover { background: rgba(255,255,255,.16); }
+
+/* ── resume info ── */
+.resumeInfo {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.resumeInfoRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.resumeNameCol { flex: 1; min-width: 0; }
+.resumeName {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.resumeMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+  flex-wrap: wrap;
+}
+.resumeTemplate {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid;
+}
+.resumeModified { font-size: 11.5px; color: var(--text-3); }
+
+.starBtn {
+  background: none;
+  border: none;
+  padding: 5px;
+  border-radius: 8px;
+  color: var(--text-3);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  transition: color var(--fast) var(--ease-out), background var(--fast) var(--ease-out);
+}
+.starBtn:hover { color: rgba(250,204,21,.8); background: rgba(250,204,21,.08); }
+.starBtn.starred { color: rgba(250,204,21,.9); }
+.starBtn.starred svg { fill: rgba(250,204,21,.85); stroke: rgba(250,204,21,.9); }
+
+/* ── action buttons ── */
+.resumeActions {
+  display: flex;
+  gap: 6px;
+}
+.actionBtn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.04);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background var(--fast) var(--ease-out),
+    color var(--fast) var(--ease-out),
+    border-color var(--fast) var(--ease-out);
+}
+.actionBtn:hover {
+  background: rgba(255,255,255,.08);
+  color: var(--text);
+  border-color: var(--border-hover);
+}
+.actionBtn.danger:hover {
+  background: rgba(239,68,68,.1);
+  color: rgba(248,113,113,.9);
+  border-color: rgba(239,68,68,.2);
+}
+
+/* ── new resume card ── */
+.newResumeCard {
+  border-radius: 20px;
+  border: 2px dashed var(--border);
+  background: none;
+  cursor: pointer;
+  transition:
+    border-color var(--mid) var(--ease-out),
+    background var(--mid) var(--ease-out);
+  min-height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeSlideUp .4s var(--ease-out) both;
+}
+.newResumeCard:hover {
+  border-color: rgba(139,92,246,.4);
+  background: var(--purple-dim);
+}
+.newResumeInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-3);
+  transition: color var(--mid) var(--ease-out);
+}
+.newResumeCard:hover .newResumeInner { color: rgba(167,139,250,.9); }
+.newResumePlus {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  border: 2px dashed currentColor;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.newResumeLabel { font-size: 14px; font-weight: 600; }
+
+/* ── empty state ── */
+.emptyResumes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 80px 20px;
+  text-align: center;
+}
+.emptyResumeIcon {
+  width: 64px; height: 64px;
+  border-radius: 20px;
+  background: rgba(255,255,255,.05);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-3);
+  margin-bottom: 8px;
+}
+.emptyResumeText { font-size: 17px; font-weight: 700; }
+.emptyResumeSub  { font-size: 13px; color: var(--text-3); margin-bottom: 8px; }
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── responsive ── */
+@media (max-width: 640px) {
+  .resumesPage { padding: 24px 16px 48px; }
+  .resumeGrid  { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 420px) {
+  .resumeGrid  { grid-template-columns: 1fr; }
+}

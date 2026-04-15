@@ -21,10 +21,13 @@ def create_app():
         SQLALCHEMY_TRACK_MODIFICATIONS=cfg.SQLALCHEMY_TRACK_MODIFICATIONS,
     )
 
-    # Allow React dev server(s) to call your API
+    # Allow React dev server to call the API and send session cookies.
     CORS(app, resources={r"/api/*": {
-        "origins": ["http://localhost:5173"]
+        "origins": ["http://localhost:5173"],
+        "supports_credentials": True,
     }})
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
 
     db.init_app(app)
     migrate.init_app(app, db)
