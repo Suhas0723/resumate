@@ -1,0 +1,866 @@
+/* ── Page shell ─────────────────────────────────────────────────────────── */
+.builderPage {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+  font-family: 'DM Sans', system-ui, sans-serif;
+}
+
+/* ── Top bar ────────────────────────────────────────────────────────────── */
+.builderBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  height: 56px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  gap: 12px;
+}
+
+.builderBarLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.builderBarRight {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  padding: 6px 10px 6px 6px;
+  border-radius: 8px;
+  transition: color var(--fast) var(--ease-out), background var(--fast) var(--ease-out);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.backLink:hover {
+  color: var(--text);
+  background: rgba(255,255,255,0.05);
+}
+
+.barSep {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+.titleInput {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: 'Syne', system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  width: 260px;
+  max-width: 100%;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: background var(--fast) var(--ease-out);
+}
+.titleInput:hover { background: rgba(255,255,255,0.04); }
+.titleInput:focus { background: rgba(255,255,255,0.07); }
+.titleInput::placeholder { color: var(--text-3); font-weight: 400; }
+
+/* Export button spinner */
+.spinRing {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border: 2px solid rgba(255,255,255,0.25);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Split layout ───────────────────────────────────────────────────────── */
+.builderSplit {
+  display: flex;
+  height: calc(100vh - 56px);
+  overflow: hidden;
+}
+
+/* ── Editor column ──────────────────────────────────────────────────────── */
+.editorCol {
+  width: 420px;
+  min-width: 340px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.editorScroll {
+  height: 100%;
+  overflow-y: auto;
+  padding: 16px 14px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-4) transparent;
+}
+.editorScroll::-webkit-scrollbar { width: 4px; }
+.editorScroll::-webkit-scrollbar-track { background: transparent; }
+.editorScroll::-webkit-scrollbar-thumb { background: var(--surface-4); border-radius: 4px; }
+
+/* ── Collapsible Sections ────────────────────────────────────────────────── */
+.edSection {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color var(--mid) var(--ease-out);
+}
+.edSection:hover { border-color: var(--border-hover); }
+.edSection.open { border-color: rgba(124,92,252,0.2); }
+
+.edSectionHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 14px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text);
+  text-align: left;
+}
+
+.edSectionTitle {
+  flex: 1;
+  font-family: 'Syne', system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  transition: color var(--fast) var(--ease-out);
+}
+.edSection.open .edSectionTitle { color: var(--text); }
+
+.edBadge {
+  background: var(--violet-dim);
+  color: var(--violet-l);
+  border: 1px solid rgba(124,92,252,0.2);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 20px;
+  line-height: 1.6;
+}
+
+.edSectionBody {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 260ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.edSectionBody.open {
+  grid-template-rows: 1fr;
+}
+.edSectionBodyInner {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 14px;
+  transition: padding 260ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.edSectionBody.open .edSectionBodyInner {
+  padding: 4px 14px 14px;
+}
+
+/* ── Form fields ─────────────────────────────────────────────────────────── */
+.fRow {
+  display: flex;
+  gap: 10px;
+}
+
+.fField {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+.fField.half { flex: 1; min-width: 0; }
+
+.fLabel {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-3);
+  letter-spacing: 0.01em;
+}
+
+.fInput {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: 13px;
+  padding: 8px 10px;
+  outline: none;
+  width: 100%;
+  transition: border-color var(--fast) var(--ease-out), background var(--fast) var(--ease-out);
+}
+.fInput:hover { border-color: var(--border-hover); }
+.fInput:focus { border-color: var(--border-focus); background: var(--surface-3); }
+.fInput::placeholder { color: var(--text-4); }
+
+.fTextarea {
+  resize: vertical;
+  min-height: 52px;
+  line-height: 1.5;
+}
+
+/* ── Entry Cards ─────────────────────────────────────────────────────────── */
+.entryCard {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition: border-color var(--mid) var(--ease-out);
+}
+.entryCard:hover { border-color: var(--border-hover); }
+
+.entryTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+.entryTop .fInput {
+  flex: 1;
+  background: transparent;
+  border-color: transparent;
+  padding: 4px 6px;
+  font-weight: 600;
+  color: var(--text);
+}
+.entryTop .fInput:focus { border-color: var(--border-focus); background: var(--surface-3); }
+
+.entryLabel {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entryDelete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--text-3);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color var(--fast) var(--ease-out), background var(--fast) var(--ease-out), border-color var(--fast) var(--ease-out);
+}
+.entryDelete:hover {
+  color: var(--rose);
+  background: var(--rose-dim);
+  border-color: rgba(244,63,94,0.2);
+}
+
+.skillCard .fRow { margin-bottom: 0; }
+.customCard { gap: 10px; }
+.customCard .entryTop { margin-bottom: 0; }
+
+/* ── Add buttons ──────────────────────────────────────────────────────────── */
+.addBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: transparent;
+  border: 1px dashed rgba(124,92,252,0.25);
+  border-radius: 8px;
+  color: var(--violet-l);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease-out), border-color var(--fast) var(--ease-out);
+}
+.addBtn:hover {
+  background: var(--violet-dim);
+  border-color: rgba(124,92,252,0.4);
+}
+
+.addBtnRow {
+  display: flex;
+  gap: 8px;
+}
+.addBtnRow .addBtn {
+  flex: 1;
+}
+.ghImportBtn {
+  border-color: rgba(255,255,255,0.12);
+  color: var(--text-2);
+}
+.ghImportBtn:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.2);
+  color: var(--text);
+}
+
+/* ── Autofill button ─────────────────────────────────────────────────────── */
+.autofillBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(124, 92, 252, 0.3);
+  background: var(--violet-dim);
+  color: var(--violet-l);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background var(--fast) var(--ease-out), border-color var(--fast) var(--ease-out);
+  margin-bottom: 4px;
+}
+.autofillBtn:hover:not(:disabled) {
+  background: rgba(124, 92, 252, 0.2);
+  border-color: rgba(124, 92, 252, 0.5);
+}
+.autofillBtn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* ── GitHub Picker Modal ────────────────────────────────────────────────── */
+.ghPickerOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 150ms var(--ease-out);
+}
+.ghPickerModal {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  width: 480px;
+  max-width: calc(100vw - 32px);
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+  animation: slideUp 200ms var(--ease-out);
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.ghPickerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.ghPickerTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.ghPickerClose {
+  background: transparent;
+  border: none;
+  color: var(--text-2);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  transition: color var(--fast) var(--ease-out), background var(--fast) var(--ease-out);
+}
+.ghPickerClose:hover { color: var(--text); background: var(--surface-3); }
+.ghPickerSearch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+.ghPickerSearch input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+}
+.ghPickerSearch input::placeholder { color: var(--text-3); }
+.ghPickerList {
+  overflow-y: auto;
+  flex: 1;
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-4) transparent;
+}
+.ghPickerEmpty {
+  padding: 32px 18px;
+  text-align: center;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.ghPickerRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  transition: background var(--fast) var(--ease-out);
+}
+.ghPickerRow:last-child { border-bottom: none; }
+.ghPickerRow:hover { background: var(--surface-3); }
+.ghPickerInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ghPickerName {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ghPickerDesc {
+  font-size: 11.5px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ghPickerMeta {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+.ghPickerLang {
+  font-size: 11px;
+  color: var(--text-3);
+}
+.ghPickerStar {
+  font-size: 11px;
+  color: var(--text-3);
+}
+.ghPickerImportBtn {
+  flex-shrink: 0;
+  padding: 5px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(124,92,252,0.3);
+  background: var(--violet-dim);
+  color: var(--violet-l);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease-out), border-color var(--fast) var(--ease-out);
+}
+.ghPickerImportBtn:hover:not(:disabled) {
+  background: rgba(124,92,252,0.2);
+  border-color: rgba(124,92,252,0.5);
+}
+.ghPickerImportBtn.done {
+  border-color: rgba(16,185,129,0.3);
+  background: rgba(16,185,129,0.1);
+  color: var(--emerald);
+  cursor: default;
+}
+
+.addSectionBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 14px;
+  background: transparent;
+  border: 1px dashed var(--border-hover);
+  border-radius: 10px;
+  color: var(--text-3);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 4px;
+  transition: color var(--fast) var(--ease-out), border-color var(--fast) var(--ease-out), background var(--fast) var(--ease-out);
+}
+.addSectionBtn:hover {
+  color: var(--text);
+  border-color: var(--violet);
+  background: var(--violet-dim);
+}
+
+/* ── Rich Text Editor ─────────────────────────────────────────────────────── */
+.richEditor {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-3);
+  overflow: hidden;
+  transition: border-color var(--fast) var(--ease-out);
+}
+.richEditor:focus-within { border-color: var(--border-focus); }
+
+.richBar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  flex-wrap: wrap;
+}
+
+.rBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 5px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: var(--text-2);
+  font-family: Georgia, serif;
+  font-size: 13px;
+  cursor: pointer;
+  transition: color var(--fast) var(--ease-out), background var(--fast) var(--ease-out);
+  line-height: 1;
+}
+.rBtn:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+.rBtn.on {
+  color: var(--violet-l);
+  background: var(--violet-dim);
+  border-color: rgba(124,92,252,0.25);
+}
+
+.rBtn.bold  { font-weight: 700; }
+.rBtn.italic { font-style: italic; }
+.rBtn.underline { text-decoration: underline; }
+
+.rBtn.rSize {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+.rBtn.rSize:hover { color: var(--text); }
+
+.rDivider {
+  width: 1px;
+  height: 16px;
+  background: var(--border);
+  margin: 0 3px;
+  flex-shrink: 0;
+}
+
+/* TipTap editor content area */
+.tiptapContent {
+  padding: 10px 12px;
+  color: var(--text);
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.6;
+  outline: none;
+}
+.tiptapContent p { margin: 0 0 4px; }
+.tiptapContent p:last-child { margin-bottom: 0; }
+.tiptapContent ul { margin: 4px 0; padding-left: 18px; }
+.tiptapContent li { margin-bottom: 2px; }
+
+.tiptapContent p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--text-4);
+  pointer-events: none;
+  float: left;
+  height: 0;
+}
+
+.richSkeleton {
+  border-radius: 8px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+}
+
+/* ── Preview column ──────────────────────────────────────────────────────── */
+.previewCol {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #c8cbd6;
+  overflow: hidden;
+}
+
+.previewInner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.previewTag {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(0,0,0,0.35);
+  padding: 10px 20px 8px;
+  flex-shrink: 0;
+  font-family: 'DM Sans', system-ui, sans-serif;
+}
+
+.previewScrollArea {
+  flex: 1;
+  overflow: auto;
+  padding: 0 20px 32px;
+  display: flex;
+  justify-content: center;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0,0,0,0.2) transparent;
+}
+.previewScrollArea::-webkit-scrollbar { width: 5px; }
+.previewScrollArea::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 4px; }
+
+/* ── Resume Sheet (the A4 paper) ─────────────────────────────────────────── */
+.resumeSheet {
+  width: 794px;
+  min-height: 1122px;
+  background: #ffffff;
+  padding: 52px 60px 52px 60px;
+  box-shadow: 0 8px 48px rgba(0,0,0,0.28), 0 2px 8px rgba(0,0,0,0.1);
+  font-family: 'Merriweather', Georgia, 'Times New Roman', serif;
+  font-size: 9.5pt;
+  line-height: 1.55;
+  color: #1a1a1a;
+  flex-shrink: 0;
+}
+
+/* ── Resume Header ───────────────────────────────────────────────────────── */
+.rpHead {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1.5px solid #1a1a1a;
+}
+
+.rpName {
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 26pt;
+  font-weight: 700;
+  color: #0d0d0d;
+  margin: 0 0 4px;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.rpJobTitle {
+  font-family: 'Merriweather Sans', 'DM Sans', sans-serif;
+  font-size: 11pt;
+  font-weight: 400;
+  color: #444;
+  margin-bottom: 10px;
+  letter-spacing: 0.01em;
+}
+
+.rpContact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  font-family: 'Merriweather Sans', 'DM Sans', sans-serif;
+  font-size: 8.5pt;
+  color: #555;
+}
+
+.rpContactItem {
+  display: inline-flex;
+  align-items: center;
+}
+.rpContactItem::after {
+  content: "·";
+  margin: 0 6px;
+  color: #bbb;
+}
+.rpContactItem:last-child::after { display: none; }
+
+/* ── Resume Sections ─────────────────────────────────────────────────────── */
+.rpSection {
+  margin-bottom: 18px;
+}
+
+.rpSectionTitle {
+  font-family: 'Merriweather Sans', 'DM Sans', sans-serif;
+  font-size: 8pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #222;
+  border-bottom: 1.5px solid #222;
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+}
+
+/* ── Resume Entries ──────────────────────────────────────────────────────── */
+.rpEntry {
+  margin-bottom: 12px;
+}
+.rpEntry:last-child { margin-bottom: 0; }
+
+.rpEntryRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.rpEntryTitle {
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 10pt;
+  font-weight: 700;
+  color: #111;
+  line-height: 1.3;
+}
+
+.rpEntryMeta {
+  font-family: 'Merriweather Sans', 'DM Sans', sans-serif;
+  font-size: 8.5pt;
+  color: #555;
+  margin-top: 1px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.rpEntryMeta span::after { content: " ·"; margin-left: 2px; }
+.rpEntryMeta span:last-child::after { display: none; }
+
+.rpEntryDate {
+  font-family: 'Merriweather Sans', 'DM Sans', sans-serif;
+  font-size: 8.5pt;
+  color: #555;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-style: italic;
+}
+
+.rpProjUrl {
+  font-style: normal;
+  color: #2563eb;
+}
+
+/* ── Rich content in preview ─────────────────────────────────────────────── */
+.rpRich {
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 9pt;
+  line-height: 1.6;
+  color: #222;
+}
+.rpRich p { margin: 0 0 3px; }
+.rpRich p:last-child { margin-bottom: 0; }
+.rpRich ul {
+  margin: 3px 0;
+  padding-left: 16px;
+}
+.rpRich li { margin-bottom: 1px; }
+.rpRich strong { font-weight: 700; color: #111; }
+.rpRich em { font-style: italic; }
+
+/* ── Skills ──────────────────────────────────────────────────────────────── */
+.rpSkills {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rpSkillRow {
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 9pt;
+  color: #222;
+  line-height: 1.5;
+}
+
+.rpSkillCat {
+  font-family: 'Merriweather Sans', 'DM Sans', sans-serif;
+  font-weight: 700;
+  color: #111;
+  margin-right: 4px;
+}
+
+.rpSkillItems { color: #333; }
+
+/* ── Print styles ─────────────────────────────────────────────────────────── */
+@media print {
+  .builderBar,
+  .editorCol,
+  .previewTag,
+  .previewCol { background: white !important; }
+
+  .builderSplit { display: block; }
+  .editorCol { display: none; }
+  .previewCol { width: 100%; }
+  .previewScrollArea { overflow: visible; padding: 0; }
+
+  .resumeSheet {
+    box-shadow: none;
+    width: 100%;
+    padding: 0;
+  }
+}
+
+/* ── Responsive: narrow screens ──────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .builderSplit { flex-direction: column; }
+  .editorCol { width: 100%; border-right: none; border-bottom: 1px solid var(--border); max-height: 50vh; }
+  .previewScrollArea { padding: 16px; }
+}

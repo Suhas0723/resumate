@@ -32,13 +32,11 @@ class GitHubProject(db.Model):
     user_id       = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
     synced_at     = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
-    # Identity
     repo_name     = db.Column(db.String(255), nullable=False)
     repo_url      = db.Column(db.String(500), nullable=False)
     homepage      = db.Column(db.String(500), nullable=True)
     description   = db.Column(db.Text, nullable=True)
 
-    # Stats
     stars         = db.Column(db.Integer, default=0)
     forks         = db.Column(db.Integer, default=0)
     open_issues   = db.Column(db.Integer, default=0)
@@ -47,7 +45,6 @@ class GitHubProject(db.Model):
     last_updated  = db.Column(db.String(64), nullable=True)
     license       = db.Column(db.String(128), nullable=True)
 
-    # JSON-serialized lists/dicts
     languages     = db.Column(db.Text, default="[]")   # JSON list
     frameworks    = db.Column(db.Text, default="[]")   # JSON list
     apis          = db.Column(db.Text, default="[]")   # JSON list
@@ -56,15 +53,12 @@ class GitHubProject(db.Model):
     commit_stats  = db.Column(db.Text, default="{}")   # JSON dict
     releases      = db.Column(db.Text, default="{}")   # JSON dict
 
-    # Domain detection
     domain        = db.Column(db.String(255), nullable=True)
 
-    # The generated bullets — stored as JSON list of strings
     bullets       = db.Column(db.Text, default="[]")   # JSON list
 
     user = db.relationship("User", back_populates="github_projects")
 
-    # ── Helpers ──────────────────────────────────────────────────────────────
 
     def set_json(self, field: str, value):
         setattr(self, field, json.dumps(value))
@@ -104,5 +98,24 @@ class GitHubProject(db.Model):
 
 class Resume(db.Model):
     __tablename__ = "resumes"
+
     id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    title = db.Column(db.String(255), nullable=False, default="Untitled Resume")
+    data = db.Column(db.Text, nullable=False, default="{}")
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    updated_at   = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+    user = db.relationship("User", backref=db.backref("resumes", lazy=True))
+
+
+    def to_dict(self):
+        return {
+            "id":         self.id,
+            "title":      self.title,
+            "data":       json.loads(self.data),
+            "created_at": self.created_at.isoformat(),
+            "updated_at": self.updated_at.isoformat(),
+        }
+

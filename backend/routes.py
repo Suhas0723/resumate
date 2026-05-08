@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify, redirect, session
 from extensions import db
-from models import User, GitHubProject
+from models import User, GitHubProject, Resume
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from keywords import FRAMEWORK_KEYWORDS, API_KEYWORDS, DOMAIN_KEYWORDS
@@ -722,6 +722,94 @@ def github_callback_redirect():
     return redirect("http://localhost:5173/dashboard")
 
 
+@api.post("/auth/logout")
+def logout():
+    session.clear()
+    return jsonify({"ok": True}), 200
+
+
+@api.route("/user/me")
+def get_current_user():
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"ok": False, "error": "Not logged in"}), 401
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({"ok": False, "error": "User not found"}), 404
+    return jsonify({
+        "ok": True,
+        "data": {
+            "first_name":       user.first_name or "",
+            "last_name":        user.last_name or "",
+            "email":            user.email,
+            "phone":            user.phone or "",
+            "street":           user.street or "",
+            "city":             user.city or "",
+            "state":            user.state or "",
+            "postal_code":      str(user.postal_code) if user.postal_code else "",
+            "github_username":  user.github_username or "",
+            "github_connected": bool(user.github_token),
+            "created_at":       user.created_at.isoformat() if user.created_at else None,
+        }
+    }), 200
+
+
+@api.patch("/user/me")
+def update_current_user():
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"ok": False, "error": "Not logged in"}), 401
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({"ok": False, "error": "User not found"}), 404
+
+    data = request.get_json(silent=True) or {}
+
+    if "first_name" in data:
+        user.first_name = (data["first_name"] or "").strip()[:255]
+    if "last_name" in data:
+        user.last_name = (data["last_name"] or "").strip()[:255]
+    if "email" in data:
+        new_email = (data["email"] or "").strip().lower()
+        if new_email and new_email != user.email:
+            if User.query.filter(User.email == new_email, User.id != user_id).first():
+                return jsonify({"ok": False, "error": "Email already in use"}), 409
+            user.email = new_email
+    if "phone" in data:
+        new_phone = (data["phone"] or "").strip()[:64] or None
+        if new_phone and new_phone != user.phone:
+            if User.query.filter(User.phone == new_phone, User.id != user_id).first():
+                return jsonify({"ok": False, "error": "Phone already in use"}), 409
+        user.phone = new_phone
+    if "street" in data:
+        user.street = (data["street"] or "").strip()[:255] or None
+    if "city" in data:
+        user.city = (data["city"] or "").strip()[:255] or None
+    if "state" in data:
+        user.state = (data["state"] or "").strip()[:255] or None
+    if "postal_code" in data:
+        raw = (data["postal_code"] or "").strip()
+        user.postal_code = int(raw) if raw.isdigit() else None
+
+    db.session.commit()
+    return jsonify({
+        "ok": True,
+        "data": {
+            "first_name":       user.first_name or "",
+            "last_name":        user.last_name or "",
+            "email":            user.email,
+            "phone":            user.phone or "",
+            "street":           user.street or "",
+            "city":             user.city or "",
+            "state":            user.state or "",
+            "postal_code":      str(user.postal_code) if user.postal_code else "",
+            "github_username":  user.github_username or "",
+            "github_connected": bool(user.github_token),
+            "created_at":       user.created_at.isoformat() if user.created_at else None,
+        }
+    }), 200
+
+
 # ── GitHub profile route ──────────────────────────────────────────────────────
 
 def _save_projects_to_db(user_id: int, projects: list):
@@ -795,13 +883,35 @@ def github_projects_cached():
         .all()
     )
 
+    # Fetch GitHub user stats (followers, following, public_repos) — single cheap call
+    gh_stats = {}
+    if user.github_token and user.github_username:
+        try:
+            res = requests.get(
+                f"{GITHUB_API}/users/{user.github_username}",
+                headers=_gh_headers(user.github_token),
+                timeout=5,
+            )
+            if res.status_code == 200:
+                u = res.json()
+                gh_stats = {
+                    "followers":    u.get("followers", 0),
+                    "following":    u.get("following", 0),
+                    "public_repos": u.get("public_repos", 0),
+                }
+        except Exception:
+            pass
+
     return jsonify({
         "ok":   True,
         "data": {
-            "username": user.github_username,
-            "avatar":   f"https://github.com/{user.github_username}.png",
-            "projects": [p.to_dict() for p in projects],
-            "synced_at": projects[0].synced_at.isoformat() if projects else None,
+            "username":    user.github_username or "",
+            "avatar":      f"https://github.com/{user.github_username}.png" if user.github_username else "",
+            "projects":    [p.to_dict() for p in projects],
+            "synced_at":   projects[0].synced_at.isoformat() if projects else None,
+            "followers":   gh_stats.get("followers", 0),
+            "following":   gh_stats.get("following", 0),
+            "public_repos": gh_stats.get("public_repos", len(projects)),
         },
     }), 200
 
@@ -825,3 +935,86 @@ def update_project_bullets(project_id: int):
     project.set_json("bullets", bullets)
     db.session.commit()
     return jsonify({"ok": True, "bullets": bullets}), 200
+
+
+@api.get("/resumes")
+def list_resumes():
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"ok": False, "error": "Not logged in"}), 401
+    
+    resumes = (
+        Resume.query
+        .filter_by(user_id=user_id)
+        .order_by(Resume.updated_at.desc())
+        .all()
+    )
+
+    return jsonify({
+        "ok": True,
+        "data": [r.to_dict() for r in resumes]
+    }), 200
+
+@api.post("/resumes")
+def create_resume():
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"ok": False, "error": "Not logged in"}), 401
+
+    body   = request.get_json(silent=True) or {}
+    resume = Resume(
+        user_id = user_id,
+        title   = (body.get("title") or "Untitled Resume")[:255],
+        data    = json.dumps(body.get("data", {})),
+    )
+    db.session.add(resume)
+    db.session.commit()
+    return jsonify({"ok": True, "data": resume.to_dict()}), 201
+
+@api.get("/resumes/<int:resume_id>")
+def get_resume(resume_id):
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"ok": False, "error": "Not logged in"}), 401
+
+    resume = Resume.query.filter_by(id=resume_id, user_id=user_id).first()
+    if not resume:
+        return jsonify({"ok": False, "error": "Not found"}), 404
+
+    return jsonify({"ok": True, "data": resume.to_dict()}), 200
+
+@api.put("/resumes/<int:resume_id>")
+def update_resume(resume_id):
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"ok": False, "error": "Not logged in"}), 401
+
+    resume = Resume.query.filter_by(id=resume_id, user_id=user_id).first()
+    if not resume:
+        return jsonify({"ok": False, "error": "Not found"}), 404
+
+    body = request.get_json(silent=True) or {}
+    if "title" in body:
+        resume.title = (body["title"] or "Untitled Resume")[:255]
+    if "data" in body:
+        resume.data = json.dumps(body["data"])
+    resume.updated_at = __import__("datetime").datetime.utcnow()
+
+    db.session.commit()
+    return jsonify({"ok": True, "data": resume.to_dict()}), 200
+
+
+@api.delete("/resumes/<int:resume_id>")
+def delete_resume(resume_id):
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"ok": False, "error": "Not logged in"}), 401
+
+    resume = Resume.query.filter_by(id=resume_id, user_id=user_id).first()
+    if not resume:
+        return jsonify({"ok": False, "error": "Not found"}), 404
+
+    db.session.delete(resume)
+    db.session.commit()
+    return jsonify({"ok": True}), 200
+

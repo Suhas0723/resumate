@@ -1,36 +1,75 @@
 import { Link } from "react-router-dom";
 import "./Home.css";
 
-/* ── deterministic "random" particles so the array is stable ── */
-const PARTICLES = Array.from({ length: 55 }, (_, i) => ({
-  id: i,
-  top:  `${((i * 1997 + 317) % 9973) / 99.73}%`,
-  left: `${((i * 3001 + 127) % 9983) / 99.83}%`,
-  size: ((i * 7 + 2) % 3) + 1.5,
-  delay:    `${((i * 370) % 5000) / 1000}s`,
-  duration: `${5 + (i % 5)}s`,
-  opacity:  0.06 + (i % 7) * 0.055,
-}));
-
-function Particles() {
+function AbstractBackground() {
   return (
-    <div className="particles" aria-hidden="true">
-      {PARTICLES.map((p) => (
-        <span
-          key={p.id}
-          className="particle"
-          style={{
-            top: p.top,
-            left: p.left,
-            width:  p.size + "px",
-            height: p.size + "px",
-            animationDelay:    p.delay,
-            animationDuration: p.duration,
-            opacity: p.opacity,
-          }}
-        />
-      ))}
-    </div>
+    <svg
+      className="abstractBg"
+      viewBox="0 0 1440 900"
+      preserveAspectRatio="xMidYMid slice"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="g-teal" gradientUnits="userSpaceOnUse" x1="-50" y1="950" x2="610" y2="-50">
+          <stop offset="0%" stopColor="#22d3ee" stopOpacity="0" />
+          <stop offset="12%" stopColor="#22d3ee" stopOpacity="0.7" />
+          <stop offset="55%" stopColor="#14b8a6" stopOpacity="1" />
+          <stop offset="100%" stopColor="#14b8a6" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="g-violet" gradientUnits="userSpaceOnUse" x1="-120" y1="1000" x2="660" y2="-40">
+          <stop offset="0%" stopColor="#7c5cfc" stopOpacity="0" />
+          <stop offset="18%" stopColor="#7c5cfc" stopOpacity="0.8" />
+          <stop offset="60%" stopColor="#4f8ef7" stopOpacity="0.7" />
+          <stop offset="100%" stopColor="#4f8ef7" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="g-purple" gradientUnits="userSpaceOnUse" x1="40" y1="880" x2="660" y2="-80">
+          <stop offset="0%" stopColor="#a855f7" stopOpacity="0" />
+          <stop offset="22%" stopColor="#a855f7" stopOpacity="0.55" />
+          <stop offset="68%" stopColor="#ec4899" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="#ec4899" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="g-cyan-thin" gradientUnits="userSpaceOnUse" x1="-80" y1="970" x2="640" y2="-30">
+          <stop offset="0%" stopColor="#22d3ee" stopOpacity="0" />
+          <stop offset="30%" stopColor="#22d3ee" stopOpacity="0.3" />
+          <stop offset="80%" stopColor="#22d3ee" stopOpacity="0.2" />
+          <stop offset="100%" stopColor="#22d3ee" stopOpacity="0" />
+        </linearGradient>
+        <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="5" result="blur" />
+          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+        <filter id="glow-soft" x="-100%" y="-100%" width="300%" height="300%">
+          <feGaussianBlur stdDeviation="20" />
+        </filter>
+        <filter id="glow-md" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="10" result="blur" />
+          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>
+
+      {/* Ambient glow blobs */}
+      <ellipse cx="260" cy="620" rx="380" ry="300" fill="rgba(124,92,252,0.06)" filter="url(#glow-soft)" />
+      <ellipse cx="180" cy="750" rx="250" ry="200" fill="rgba(34,211,238,0.05)" filter="url(#glow-soft)" />
+
+      {/* TEAL — wide soft glow base */}
+      <path d="M -50 950 C 120 720, 360 370, 610 -50" stroke="#22d3ee" strokeWidth="18" fill="none" opacity="0.08" filter="url(#glow-soft)" />
+      {/* TEAL — sharp bright line */}
+      <path d="M -50 950 C 120 720, 360 370, 610 -50" stroke="url(#g-teal)" strokeWidth="2.5" fill="none" filter="url(#glow)" className="arc arc1" />
+
+      {/* VIOLET — wide soft glow base */}
+      <path d="M -120 1000 C 80 770, 350 420, 660 -40" stroke="#7c5cfc" strokeWidth="14" fill="none" opacity="0.07" filter="url(#glow-soft)" />
+      {/* VIOLET — sharp line */}
+      <path d="M -120 1000 C 80 770, 350 420, 660 -40" stroke="url(#g-violet)" strokeWidth="2" fill="none" filter="url(#glow)" className="arc arc2" />
+
+      {/* PURPLE/PINK — medium accent */}
+      <path d="M 40 880 C 200 680, 420 340, 660 -80" stroke="url(#g-purple)" strokeWidth="1.4" fill="none" filter="url(#glow-md)" className="arc arc3" />
+
+      {/* Thin depth lines */}
+      <path d="M -80 970 C 100 760, 360 400, 640 -30" stroke="url(#g-cyan-thin)" strokeWidth="0.9" fill="none" className="arc arc4" />
+      <path d="M 80 850 C 230 660, 440 320, 680 -100" stroke="rgba(168,85,247,0.22)" strokeWidth="0.7" fill="none" className="arc arc5" />
+      <path d="M -10 910 C 140 710, 380 360, 625 -65" stroke="rgba(79,142,247,0.18)" strokeWidth="0.6" fill="none" className="arc arc6" />
+    </svg>
   );
 }
 
@@ -102,13 +141,7 @@ export default function Home() {
   return (
     <div className="homePage">
       {/* Background layer */}
-      <div className="homeAurora" aria-hidden="true">
-        <div className="blob b1" />
-        <div className="blob b2" />
-        <div className="blob b3" />
-      </div>
-      <div className="homeGrid" aria-hidden="true" />
-      <Particles />
+      <AbstractBackground />
 
       {/* ── Navbar ── */}
       <nav className="homeNav">

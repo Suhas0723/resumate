@@ -1,4 +1,5 @@
-import { NavLink, Outlet, Link } from "react-router-dom";
+import { NavLink, Outlet, Link, useNavigate } from "react-router-dom";
+import { useUser } from "../hooks/useUser";
 import "./Layout.css";
 
 function IconResumes() {
@@ -36,7 +37,30 @@ const NAV = [
   { to: "/profile", label: "Profile",   icon: <IconUser /> },
 ];
 
+function getInitials(user) {
+  const f = user?.first_name?.[0] || "";
+  const l = user?.last_name?.[0] || "";
+  if (f || l) return (f + l).toUpperCase();
+  return user?.email?.[0]?.toUpperCase() || "?";
+}
+
+function getDisplayName(user) {
+  const name = [user?.first_name, user?.last_name].filter(Boolean).join(" ");
+  return name || user?.email || "";
+}
+
 export default function Layout() {
+  const { user, loading, mutateUser } = useUser();
+  const navigate = useNavigate();
+
+  async function handleLogout() {
+    await fetch("http://localhost:5000/api/auth/logout", {
+      method: "POST",
+      credentials: "include",
+    }).catch(() => {});
+    navigate("/auth", { replace: true });
+  }
+
   return (
     <div className="layout">
       {/* Background shared with app pages */}
@@ -44,8 +68,6 @@ export default function Layout() {
         <div className="lBlob lb1" />
         <div className="lBlob lb2" />
       </div>
-      <div className="layoutGrid" aria-hidden="true" />
-
       {/* Sidebar */}
       <aside className="sidebar">
         <div className="sideTop">
@@ -70,12 +92,19 @@ export default function Layout() {
 
         <div className="sideBottom">
           <div className="sUserCard">
-            <div className="sAvatar" aria-hidden="true">JD</div>
-            <div className="sUserInfo">
-              <div className="sUserName">John Doe</div>
-              <div className="sUserEmail">john@example.com</div>
+            <div className="sAvatar" aria-hidden="true">
+              {loading ? "…" : getInitials(user)}
             </div>
-            <button className="sLogout" title="Sign out" aria-label="Sign out">
+            <div className="sUserInfo">
+              <div className="sUserName">{loading ? "" : getDisplayName(user)}</div>
+              <div className="sUserEmail">{user?.email || ""}</div>
+            </div>
+            <button
+              className="sLogout"
+              title="Sign out"
+              aria-label="Sign out"
+              onClick={handleLogout}
+            >
               <IconLogout />
             </button>
           </div>
@@ -84,7 +113,7 @@ export default function Layout() {
 
       {/* Main content */}
       <main className="layoutMain">
-        <Outlet />
+        <Outlet context={{ user, mutateUser }} />
       </main>
     </div>
   );
